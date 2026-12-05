@@ -60,6 +60,20 @@ describe("BiscuitToken (unit)", async () => {
     assert.equal(royalty[1], 500n);
   });
 
+  it("constructor: enforces the royalty fee cap", async () => {
+    const { builder } = await deployBuilder(viem, owner);
+
+    await assert.rejects(
+      viem.deployContract("BiscuitToken", [
+        owner.account.address,
+        receiver.account.address,
+        1001n,
+        builder.address,
+      ]),
+      /Royalty too high/,
+    );
+  });
+
   it("setBuilder: onlyOwner + emits event", async () => {
     const { builder } = await deployBuilder(viem, owner);
     const { builder: builderB } = await deployBuilder(viem, owner);

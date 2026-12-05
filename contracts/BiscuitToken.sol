@@ -19,6 +19,9 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
   /// @notice Mint price
   uint256 public constant PRICE = 0.01 ether;
 
+  /// @notice Maximum default royalty in basis points (10%).
+  uint96 private constant _MAX_ROYALTY_FEE = 1000;
+
   /// @notice Access modifier for mint function
   bool public isMintActive;
 
@@ -45,7 +48,7 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
     uint96 feeNumerator,
     IBiscuitBuilder _builder
   ) ERC721A("Biscuit", "BISCUIT") Ownable(initialOwner) {
-    _setDefaultRoyalty(receiver, feeNumerator);
+    _setDefaultRoyaltyChecked(receiver, feeNumerator);
     builder = _builder;
   }
 
@@ -146,10 +149,17 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
    * @param feeNumerator feeNumerator Percentage of royalties (n/10000).
    */
   function setDefaultRoyalty(address receiver, uint96 feeNumerator) public onlyOwner {
-    require(feeNumerator <= 1000, "Royalty too high");
-    _setDefaultRoyalty(receiver, feeNumerator);
+    _setDefaultRoyaltyChecked(receiver, feeNumerator);
 
     emit DefaultRoyaltySet(receiver, feeNumerator);
+  }
+
+  /**
+   * @notice Validate and set the default royalty configuration.
+   */
+  function _setDefaultRoyaltyChecked(address receiver, uint96 feeNumerator) internal {
+    require(feeNumerator <= _MAX_ROYALTY_FEE, "Royalty too high");
+    _setDefaultRoyalty(receiver, feeNumerator);
   }
 
   /**
