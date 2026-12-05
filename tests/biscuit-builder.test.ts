@@ -320,4 +320,23 @@ describe("BiscuitBuilder (unit)", async () => {
     assert.ok(strength >= 32n && strength <= 256n);
     assert.equal(strength % 32n, 0n);
   });
+
+  it("generateSeedFromEntropy: is deterministic and entropy-dependent", async () => {
+    const font = await deployFont(viem, owner);
+    const mnemonic = await viem.deployContract("MockMnemonic", [wordsA]);
+    const builder = await viem.deployContract("BiscuitBuilder", [
+      owner.account.address,
+      font.address,
+      mnemonic.address,
+    ]);
+    const entropyA = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as const;
+    const entropyB = "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" as const;
+
+    const first = await builder.read.generateSeedFromEntropy([99n, entropyA]);
+    const repeated = await builder.read.generateSeedFromEntropy([99n, entropyA]);
+    const changed = await builder.read.generateSeedFromEntropy([99n, entropyB]);
+
+    assert.deepEqual(first, repeated);
+    assert.notEqual(first.mnemonicSeed, changed.mnemonicSeed);
+  });
 });

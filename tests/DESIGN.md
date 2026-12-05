@@ -7,14 +7,14 @@ split between contract unit tests and broader integration checks.
 
 ## Layout
 
-- Root `test/` files focus on unit-level behavior for each contract or library.
-- `test/integration/` contains end-to-end scenarios that exercise deployment
+- Root `tests/` files focus on unit-level behavior for each contract or library.
+- `tests/integration/` contains end-to-end scenarios that exercise deployment
   and cross-contract interactions.
 
 ## Current Test Areas
 
 - `biscuit-token.test.ts`
-  - Mint/burn flows, royalties, and metadata delegation.
+  - Blind mint/reveal, burn flows, royalties, and metadata delegation.
 - `biscuit-builder.test.ts`
   - Seed handling, SVG/metadata generation, and lock behavior.
 - `biscuit-font.test.ts`

@@ -149,15 +149,33 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
   }
 
   /**
-   * @notice Generate a pseudo-random seed using block data and tokenId.
+   * @notice Generate a deterministic preview seed for backwards compatibility.
+   * @dev Minting uses generateSeedFromEntropy with committed collection entropy.
    */
-  function generateSeed(uint256 tokenId) external view override returns (Seed memory) {
-    uint256 randomness = Utils.random(tokenId);
+  function generateSeed(uint256 tokenId) external pure override returns (Seed memory) {
+    return _generateSeed(tokenId, bytes32(0));
+  }
+
+  /**
+   * @notice Generate a seed from entropy committed before the mint starts.
+   */
+  function generateSeedFromEntropy(
+    uint256 tokenId,
+    bytes32 entropy
+  ) external pure override returns (Seed memory) {
+    return _generateSeed(tokenId, entropy);
+  }
+
+  /**
+   * @notice Derive a deterministic seed from a token ID and collection entropy.
+   */
+  function _generateSeed(uint256 tokenId, bytes32 entropy) internal pure returns (Seed memory) {
+    uint256 randomness = uint256(keccak256(abi.encode(entropy, tokenId)));
     uint256 strengthIndex = 8;
 
     return
       Seed({
-        mnemonicSeed: keccak256(abi.encodePacked(randomness)),
+        mnemonicSeed: keccak256(abi.encode(randomness)),
         mnemonicStrength: (Utils.random(randomness, strengthIndex) + 1) << 5 // Must be a multiple of 32 from 32 to 256
       });
   }
