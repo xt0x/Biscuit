@@ -1,5 +1,5 @@
 import { network } from "hardhat";
-import { keccak256, stringToHex, toHex } from "viem";
+import { stringToHex, toHex } from "viem";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -135,6 +135,7 @@ const renderFakeMnemonicSvg = async () => {
 
   const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
   await loadFontToContract(font, lettersChunks, digitsChunks, owner);
+  await font.write.lockFontData({ account: owner.account });
 
   const builder = await viem.deployContract("BiscuitBuilder", [
     owner.account.address,
@@ -143,11 +144,7 @@ const renderFakeMnemonicSvg = async () => {
   ]);
 
   const rawSeed = randomBytes(32);
-  const seed = await builder.read.generateSeed([1n]);
-  const seedWithHashed = {
-    mnemonicSeed: keccak256(toHex(rawSeed)),
-    mnemonicStrength: seed.mnemonicStrength,
-  };
+  const seedWithHashed = await builder.read.generateSeedFromEntropy([1n, toHex(rawSeed)]);
 
   const svg = await builder.read.svg([seedWithHashed]);
   const outPath = await writeSvg(new URL("../outputs/fake-mnemonic.svg", import.meta.url), svg);

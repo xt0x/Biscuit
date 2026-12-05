@@ -66,10 +66,27 @@ describe("Mnemonic (unit)", async () => {
     await assert.rejects(mnemonic.read.indexOfWordList([""]));
   });
 
-  it("lockWordList: blocks further updates", async () => {
+  it("lockWordList: rejects an incomplete wordlist", async () => {
     const mnemonic = await viem.deployContract("Mnemonic", [owner.account.address]);
 
-    await mnemonic.write.lockWordList();
+    await viem.assertions.revertWithCustomError(
+      mnemonic.write.lockWordList({ account: owner.account }),
+      mnemonic,
+      "WordListIncomplete",
+    );
+
+    await viem.assertions.revertWithCustomError(
+      mnemonic.write.lockWordListIfComplete({ account: owner.account }),
+      mnemonic,
+      "WordListIncomplete",
+    );
+  });
+
+  it("lockWordList: blocks updates after complete registration", async () => {
+    const mnemonic = await viem.deployContract("MnemonicHarness", [owner.account.address]);
+
+    await mnemonic.write.setWordListCountForTest([2048]);
+    await mnemonic.write.lockWordList({ account: owner.account });
 
     await viem.assertions.revertWithCustomError(
       mnemonic.write.setWordList([0, stringToHex("word0")], {
@@ -80,7 +97,7 @@ describe("Mnemonic (unit)", async () => {
     );
 
     await viem.assertions.revertWithCustomError(
-      mnemonic.write.lockWordList(),
+      mnemonic.write.lockWordList({ account: owner.account }),
       mnemonic,
       "WordListLocked",
     );

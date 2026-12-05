@@ -14,7 +14,8 @@ checks should stay in `package.json` and `.github/workflows`.
   - Produces JSON chunk files in `assets/fonts/*`.
 - `deploy-fonts.mjs`
   - Deploys `BiscuitFont` and uploads letter/digit chunks.
-  - Can also append chunks to an existing `BiscuitFont` address.
+  - Can append chunks to an unlocked existing `BiscuitFont` address.
+  - Permanently locks the font payloads after upload.
 - `render-svg.mjs`
   - Deploys a renderer harness and writes a simple SVG to `outputs/`.
   - With `BISCUIT_RENDER_MODE=fake-mnemonic`, deploys `Mnemonic`,

@@ -4,6 +4,12 @@ import { configVariable, defineConfig } from "hardhat/config";
 
 export default defineConfig({
   plugins: [hardhatToolboxViemPlugin],
+  paths: {
+    tests: {
+      nodejs: "./tests",
+      solidity: "./test",
+    },
+  },
   solidity: {
     profiles: {
       default: {
@@ -12,6 +18,7 @@ export default defineConfig({
       production: {
         version: "0.8.28",
         settings: {
+          viaIR: true,
           optimizer: {
             enabled: true,
             runs: 200,

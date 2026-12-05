@@ -73,7 +73,7 @@ Hardhat loads `.env` automatically via `dotenv/config`.
 │   ├── libs/         # Shared libraries (rendering, utils)
 │   └── test/         # Solidity test harnesses
 ├── ignition/         # Hardhat Ignition modules
-├── test/             # TypeScript/Node tests
+├── tests/            # TypeScript/Node tests
 │   └── integration/  # Integration tests
 ├── tools/            # Node/Hardhat developer utilities
 └── outputs/          # Local outputs (generated SVGs, scratch files)
@@ -89,21 +89,29 @@ sequenceDiagram
   participant Font as BiscuitFont
   participant Mnemonic as Mnemonic
   participant Builder as BiscuitBuilder
+  participant Token as BiscuitToken
   participant Meta as BiscuitMetadata
   participant Renderer as BiscuitRenderer
 
   Operator->>Fonts: prepare font chunks
   Operator->>Font: deploy and upload chunks
+  Operator->>Font: lock font data
   Operator->>Mnemonic: deploy and set wordlist
+  Operator->>Mnemonic: lock complete wordlist
   Operator->>Builder: deploy with Font and Mnemonic
   Operator->>Builder: lock Font and Mnemonic
+  Operator->>Token: deploy and lock Builder
+  Operator->>Token: set and lock entropy commitment
+  Client->>Token: blind mint
+  Operator->>Token: stop mint and reveal entropy
 
   opt Generate seed optional
     Client->>Builder: generateSeed tokenId
     Builder-->>Client: Seed mnemonicSeed and mnemonicStrength
   end
 
-  Client->>Builder: tokenURI tokenId and seed
+  Client->>Token: tokenURI tokenId
+  Token->>Builder: tokenURI tokenId and revealed seed
   Builder->>Font: letters
   Font-->>Builder: letters bytes
   Builder->>Font: digits
@@ -114,8 +122,13 @@ sequenceDiagram
   Meta->>Renderer: generate SVG
   Renderer-->>Meta: raw SVG
   Meta-->>Builder: base64 JSON data URI
-  Builder-->>Client: tokenURI data URI
+  Builder-->>Token: tokenURI data URI
+  Token-->>Client: tokenURI data URI
 ```
+
+Use a cryptographically random `bytes32` value for collection entropy. Publish
+its preimage only after minting has been disabled; a successful reveal
+permanently prevents minting from restarting.
 
 ## License
 

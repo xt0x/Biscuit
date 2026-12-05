@@ -79,6 +79,39 @@ describe("BiscuitFont (unit)", async () => {
     );
   });
 
+  it("lockFontData: requires complete data and permanently blocks updates", async () => {
+    const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
+
+    await viem.assertions.revertWithCustomError(
+      font.write.lockFontData({ account: owner.account }),
+      font,
+      "FontDataIncomplete",
+    );
+
+    await font.write.addLetters([stringToHex("L1")], { account: owner.account });
+    await font.write.addDigits([stringToHex("D1")], { account: owner.account });
+
+    await viem.assertions.revertWithCustomError(
+      font.write.lockFontData({ account: other.account }),
+      font,
+      "OwnableUnauthorizedAccount",
+    );
+
+    await font.write.lockFontData({ account: owner.account });
+    assert.equal(await font.read.isFontDataLocked(), true);
+
+    await viem.assertions.revertWithCustomError(
+      font.write.addLetters([stringToHex("L2")], { account: owner.account }),
+      font,
+      "FontDataIsLocked",
+    );
+    await viem.assertions.revertWithCustomError(
+      font.write.addDigits([stringToHex("D2")], { account: owner.account }),
+      font,
+      "FontDataIsLocked",
+    );
+  });
+
   it("addLetters: emits LettersPageAdded", async () => {
     const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
     const data = stringToHex("L1");

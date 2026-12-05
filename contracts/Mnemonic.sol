@@ -20,7 +20,7 @@ contract Mnemonic is IMnemonic, Ownable {
   BIP39Storage.Storage private bip39Storage;
 
   /// @notice Whether the wordlist updates are locked.
-  bool public isSetWordListLocked;
+  bool public override isSetWordListLocked;
 
   /// @notice Count of word indices that have been initialized.
   uint16 public wordListCount;
@@ -103,7 +103,7 @@ contract Mnemonic is IMnemonic, Ownable {
   /**
    * @notice Returns true if all 2048 indices are initialized.
    */
-  function isWordListComplete() public view returns (bool) {
+  function isWordListComplete() public view override returns (bool) {
     return wordListCount == 2048;
   }
 
@@ -111,6 +111,7 @@ contract Mnemonic is IMnemonic, Ownable {
    * @notice Internal lock implementation.
    */
   function _lockWordList() internal {
+    if (!isWordListComplete()) revert WordListIncomplete(wordListCount);
     isSetWordListLocked = true;
 
     emit SetWordListLocked();

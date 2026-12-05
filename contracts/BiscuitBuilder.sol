@@ -19,10 +19,10 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
   IMnemonic public mnemonic;
 
   /// @notice Access modifier for font function
-  bool public isFontLocked;
+  bool public override isFontLocked;
 
   /// @notice Access modifier for mnemonic function
-  bool public isMnemonicLocked;
+  bool public override isMnemonicLocked;
 
   /**
    * @notice Require that the seeder has not been locked.
@@ -41,8 +41,8 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
   }
 
   constructor(address initialOwner, IBiscuitFont _font, IMnemonic _mnemonic) Ownable(initialOwner) {
-    font = _font;
-    mnemonic = _mnemonic;
+    _setFont(_font);
+    _setMnemonic(_mnemonic);
   }
 
   /**
@@ -51,7 +51,7 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
    */
   function setFont(IBiscuitFont _font) external onlyOwner whenFontNotLocked {
     address oldFont = address(font);
-    font = _font;
+    _setFont(_font);
 
     emit SetFontUpdated(oldFont, address(_font));
   }
@@ -61,7 +61,7 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
    * @dev This cannot be reversed and is only callable by the owner when not locked.
    */
   function lockFont() external onlyOwner whenFontNotLocked {
-    require(!isFontLocked, "Already locked");
+    if (!font.isFontDataLocked()) revert FontDataNotLocked();
     isFontLocked = true;
 
     emit FontLocked();
@@ -73,7 +73,7 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
    */
   function setMnemonic(IMnemonic _mnemonic) external onlyOwner whenMnemonicNotLocked {
     address oldMnemonic = address(mnemonic);
-    mnemonic = _mnemonic;
+    _setMnemonic(_mnemonic);
 
     emit SetMnemonicUpdated(oldMnemonic, address(_mnemonic));
   }
@@ -83,7 +83,9 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
    * @dev This cannot be reversed and is only callable by the owner when not locked.
    */
   function lockMnemonic() external onlyOwner whenMnemonicNotLocked {
-    require(!isMnemonicLocked, "Already locked");
+    if (!mnemonic.isSetWordListLocked() || !mnemonic.isWordListComplete()) {
+      revert MnemonicDataNotLocked();
+    }
     isMnemonicLocked = true;
 
     emit MnemonicLocked();
@@ -129,15 +131,51 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
   }
 
   /**
-   * @notice Generate a pseudo-random seed using block data and tokenId.
+   * @notice Validate and update the font contract reference.
    */
-  function generateSeed(uint256 tokenId) external view override returns (Seed memory) {
-    uint256 randomness = Utils.random(tokenId);
+  function _setFont(IBiscuitFont _font) internal {
+    if (address(_font).code.length == 0) revert InvalidFontContract(address(_font));
+    font = _font;
+  }
+
+  /**
+   * @notice Validate and update the mnemonic contract reference.
+   */
+  function _setMnemonic(IMnemonic _mnemonic) internal {
+    if (address(_mnemonic).code.length == 0) {
+      revert InvalidMnemonicContract(address(_mnemonic));
+    }
+    mnemonic = _mnemonic;
+  }
+
+  /**
+   * @notice Generate a deterministic preview seed for backwards compatibility.
+   * @dev Minting uses generateSeedFromEntropy with committed collection entropy.
+   */
+  function generateSeed(uint256 tokenId) external pure override returns (Seed memory) {
+    return _generateSeed(tokenId, bytes32(0));
+  }
+
+  /**
+   * @notice Generate a seed from entropy committed before the mint starts.
+   */
+  function generateSeedFromEntropy(
+    uint256 tokenId,
+    bytes32 entropy
+  ) external pure override returns (Seed memory) {
+    return _generateSeed(tokenId, entropy);
+  }
+
+  /**
+   * @notice Derive a deterministic seed from a token ID and collection entropy.
+   */
+  function _generateSeed(uint256 tokenId, bytes32 entropy) internal pure returns (Seed memory) {
+    uint256 randomness = uint256(keccak256(abi.encode(entropy, tokenId)));
     uint256 strengthIndex = 8;
 
     return
       Seed({
-        mnemonicSeed: keccak256(abi.encodePacked(randomness)),
+        mnemonicSeed: keccak256(abi.encode(randomness)),
         mnemonicStrength: (Utils.random(randomness, strengthIndex) + 1) << 5 // Must be a multiple of 32 from 32 to 256
       });
   }

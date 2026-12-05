@@ -18,7 +18,7 @@ describe("Mnemonic flow (integration)", async () => {
     });
   });
 
-  it("wordlist -> generate -> validate -> lock", async () => {
+  it("wordlist -> generate -> validate -> reject incomplete lock", async () => {
     const seed = "0x0000000000000000000000000000000000000000000000000000000000000000";
 
     const mnemonicWords = (await mnemonic.read.generateMnemonic([32n, seed])) as string[];
@@ -27,14 +27,10 @@ describe("Mnemonic flow (integration)", async () => {
     const entropy = (await mnemonic.read.isValidMnemonic([mnemonicWords])) as string;
     assert.equal(entropy, "0x00000000");
 
-    await mnemonic.write.lockWordList();
-
     await viem.assertions.revertWithCustomError(
-      mnemonic.write.setWordList([2, stringToHex("word2")], {
-        account: owner.account,
-      }),
+      mnemonic.write.lockWordList({ account: owner.account }),
       mnemonic,
-      "WordListLocked",
+      "WordListIncomplete",
     );
   });
 

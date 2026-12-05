@@ -11,6 +11,8 @@ interface IBiscuitFont {
 
   function digitsCount() external view returns (uint256);
 
+  function isFontDataLocked() external view returns (bool);
+
   function letters() external view returns (bytes memory);
 
   function digits() external view returns (bytes memory);
@@ -31,13 +33,21 @@ interface IBiscuitFont {
    */
   function addDigitsFromPointer(address pointer, uint256 len) external;
 
+  function lockFontData() external;
+
   event LettersPageAdded(uint256 indexed pageIndex, uint256 totalBytes);
 
   event DigitsPageAdded(uint256 indexed pageIndex, uint256 totalBytes);
+
+  event FontDataLocked();
 
   error EmptyBytes();
 
   error ZeroPointer();
 
   error BadLength();
+
+  error FontDataIsLocked();
+
+  error FontDataIncomplete();
 }

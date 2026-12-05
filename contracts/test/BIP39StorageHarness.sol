@@ -10,6 +10,7 @@ contract BIP39StorageHarness {
 
   error WordIndexOutOfRange(uint16 wordIndex);
   error EmptyWord();
+  error DuplicateWord(bytes word);
   error NotFoundWord();
 
   BIP39Storage.Storage private store;

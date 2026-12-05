@@ -23,6 +23,7 @@ async function deployFont(viem: ViemHarness, owner: WalletClient) {
   const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
   await font.write.addLetters([letters], { account: owner.account });
   await font.write.addDigits([digits], { account: owner.account });
+  await font.write.lockFontData({ account: owner.account });
   return font;
 }
 
@@ -82,7 +83,7 @@ describe("BiscuitBuilder (unit)", async () => {
     assert.equal(String(event.args[1]).toLowerCase(), fontB.address.toLowerCase());
   });
 
-  it("setFont: allows zero address (intentional)", async () => {
+  it("setFont: rejects addresses without contract code", async () => {
     const font = await deployFont(viem, owner);
     const mnemonic = await viem.deployContract("MockMnemonic", [wordsA]);
     const builder = await viem.deployContract("BiscuitBuilder", [
@@ -91,9 +92,29 @@ describe("BiscuitBuilder (unit)", async () => {
       mnemonic.address,
     ]);
 
-    await builder.write.setFont([zeroAddress], { account: owner.account });
-    const storedFont = (await builder.read.font()) as string;
-    assert.equal(storedFont.toLowerCase(), zeroAddress.toLowerCase());
+    await viem.assertions.revertWithCustomError(
+      builder.write.setFont([zeroAddress], { account: owner.account }),
+      builder,
+      "InvalidFontContract",
+    );
+  });
+
+  it("lockFont: requires the font payload to be frozen", async () => {
+    const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
+    await font.write.addLetters([letters], { account: owner.account });
+    await font.write.addDigits([digits], { account: owner.account });
+    const mnemonic = await viem.deployContract("MockMnemonic", [wordsA]);
+    const builder = await viem.deployContract("BiscuitBuilder", [
+      owner.account.address,
+      font.address,
+      mnemonic.address,
+    ]);
+
+    await viem.assertions.revertWithCustomError(
+      builder.write.lockFont({ account: owner.account }),
+      builder,
+      "FontDataNotLocked",
+    );
   });
 
   it("lockFont: onlyOwner + sets flag + emits", async () => {
@@ -161,7 +182,7 @@ describe("BiscuitBuilder (unit)", async () => {
     assert.equal(String(event.args[1]).toLowerCase(), mnemonicB.address.toLowerCase());
   });
 
-  it("setMnemonic: allows zero address (intentional)", async () => {
+  it("setMnemonic: rejects addresses without contract code", async () => {
     const font = await deployFont(viem, owner);
     const mnemonic = await viem.deployContract("MockMnemonic", [wordsA]);
     const builder = await viem.deployContract("BiscuitBuilder", [
@@ -170,9 +191,27 @@ describe("BiscuitBuilder (unit)", async () => {
       mnemonic.address,
     ]);
 
-    await builder.write.setMnemonic([zeroAddress], { account: owner.account });
-    const storedMnemonic = (await builder.read.mnemonic()) as string;
-    assert.equal(storedMnemonic.toLowerCase(), zeroAddress.toLowerCase());
+    await viem.assertions.revertWithCustomError(
+      builder.write.setMnemonic([zeroAddress], { account: owner.account }),
+      builder,
+      "InvalidMnemonicContract",
+    );
+  });
+
+  it("lockMnemonic: requires a complete locked wordlist", async () => {
+    const font = await deployFont(viem, owner);
+    const mnemonic = await viem.deployContract("Mnemonic", [owner.account.address]);
+    const builder = await viem.deployContract("BiscuitBuilder", [
+      owner.account.address,
+      font.address,
+      mnemonic.address,
+    ]);
+
+    await viem.assertions.revertWithCustomError(
+      builder.write.lockMnemonic({ account: owner.account }),
+      builder,
+      "MnemonicDataNotLocked",
+    );
   });
 
   it("lockMnemonic: onlyOwner + sets flag + emits", async () => {
@@ -280,5 +319,24 @@ describe("BiscuitBuilder (unit)", async () => {
     const strength = toBigInt(seed.mnemonicStrength);
     assert.ok(strength >= 32n && strength <= 256n);
     assert.equal(strength % 32n, 0n);
+  });
+
+  it("generateSeedFromEntropy: is deterministic and entropy-dependent", async () => {
+    const font = await deployFont(viem, owner);
+    const mnemonic = await viem.deployContract("MockMnemonic", [wordsA]);
+    const builder = await viem.deployContract("BiscuitBuilder", [
+      owner.account.address,
+      font.address,
+      mnemonic.address,
+    ]);
+    const entropyA = "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" as const;
+    const entropyB = "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" as const;
+
+    const first = await builder.read.generateSeedFromEntropy([99n, entropyA]);
+    const repeated = await builder.read.generateSeedFromEntropy([99n, entropyA]);
+    const changed = await builder.read.generateSeedFromEntropy([99n, entropyB]);
+
+    assert.deepEqual(first, repeated);
+    assert.notEqual(first.mnemonicSeed, changed.mnemonicSeed);
   });
 });

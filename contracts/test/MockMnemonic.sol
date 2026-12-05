@@ -12,6 +12,14 @@ contract MockMnemonic is IMnemonic {
     }
   }
 
+  function isSetWordListLocked() external pure returns (bool) {
+    return true;
+  }
+
+  function isWordListComplete() external pure returns (bool) {
+    return true;
+  }
+
   function generateMnemonic(uint256, bytes32) external view returns (string[] memory) {
     string[] memory out = new string[](_words.length);
     for (uint256 i = 0; i < _words.length; ++i) {

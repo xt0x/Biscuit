@@ -7,12 +7,6 @@ const toBigInt = (value: bigint | number) => (typeof value === "bigint" ? value 
 describe("Utils (unit)", async () => {
   const { viem } = await network.connect();
 
-  it("random(tokenId): returns a value", async () => {
-    const utils = await viem.deployContract("UtilsHarness");
-    const value = (await utils.read.randomToken([123n])) as bigint | number;
-    assert.equal(typeof toBigInt(value), "bigint");
-  });
-
   it("random(input, max): returns < max", async () => {
     const utils = await viem.deployContract("UtilsHarness");
     const max = 10n;

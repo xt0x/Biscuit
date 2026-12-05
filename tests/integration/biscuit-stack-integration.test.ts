@@ -10,6 +10,8 @@ const letters = stringToHex("ABC");
 const digits = stringToHex("DEF");
 const wordsA = ["alpha", "beta", "gamma"];
 const wordsB = ["delta", "epsilon", "zeta"];
+const collectionEntropy =
+  "0x1111111111111111111111111111111111111111111111111111111111111111" as const;
 
 type WalletClient = Awaited<
   ReturnType<typeof network.connect>
@@ -22,6 +24,7 @@ async function deployFont(viem: ViemHarness, owner: WalletClient) {
   const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
   await font.write.addLetters([letters], { account: owner.account });
   await font.write.addDigits([digits], { account: owner.account });
+  await font.write.lockFontData({ account: owner.account });
   return font;
 }
 
@@ -72,6 +75,8 @@ describe("BiscuitBuilder + BiscuitToken (integration)", async () => {
       fontA.address,
       mnemonicA.address,
     ]);
+    await builderB.write.lockFont({ account: owner.account });
+    await builderB.write.lockMnemonic({ account: owner.account });
 
     const token = await viem.deployContract("BiscuitToken", [
       owner.account.address,
@@ -88,11 +93,19 @@ describe("BiscuitBuilder + BiscuitToken (integration)", async () => {
     await token.write.setBuilder([builderB.address], { account: owner.account });
     await token.write.lockBuilder({ account: owner.account });
 
+    const commitment = (await token.read.computeEntropyCommitment([
+      collectionEntropy,
+    ])) as `0x${string}`;
+    await token.write.setEntropyCommitment([commitment], { account: owner.account });
+    await token.write.lockEntropyCommitment({ account: owner.account });
+
     await token.write.setMintActive([true], { account: owner.account });
     await token.write.setBurnActive([true], { account: owner.account });
 
     const price = (await token.read.PRICE()) as bigint | number;
     await token.write.safeMint([1n], { account: owner.account, value: toBigInt(price) });
+    await token.write.setMintActive([false], { account: owner.account });
+    await token.write.revealEntropy([collectionEntropy], { account: owner.account });
 
     const mintedUri = (await token.read.tokenURI([0n])) as string;
     const encoded = mintedUri.split(",")[1];
@@ -102,6 +115,13 @@ describe("BiscuitBuilder + BiscuitToken (integration)", async () => {
     const mintedImage = (await token.read.generateSVGImage([0n])) as string;
     const mintedSvg = (await token.read.svg([0n])) as string;
     assert.equal(decodeBase64(mintedImage), mintedSvg);
+
+    await viem.assertions.revertWithCustomError(
+      fontA.write.addLetters([stringToHex("MUTATION")], { account: owner.account }),
+      fontA,
+      "FontDataIsLocked",
+    );
+    assert.equal(await token.read.svg([0n]), mintedSvg);
 
     await token.write.burn([0n], { account: owner.account });
 
