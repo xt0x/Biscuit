@@ -30,7 +30,7 @@
     "@typescript-eslint/eslint-plugin": "^8.57.2",
     "@typescript-eslint/parser": "^8.57.2",
     "eslint": "^10.1.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.1.9",
     "erc721a": "^4.3.0",
     "dotenv": "^17.2.0",
     "globals": "^17.4.0",
