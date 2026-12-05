@@ -111,6 +111,7 @@ contract Mnemonic is IMnemonic, Ownable {
    * @notice Internal lock implementation.
    */
   function _lockWordList() internal {
+    if (!isWordListComplete()) revert WordListIncomplete(wordListCount);
     isSetWordListLocked = true;
 
     emit SetWordListLocked();

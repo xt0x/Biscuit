@@ -9,6 +9,8 @@ library BIP39Storage {
 
   error EmptyWord();
 
+  error DuplicateWord(bytes word);
+
   event WordListSet(uint16 wordIndex, bytes word);
 
   error NotFoundWord();
@@ -16,6 +18,7 @@ library BIP39Storage {
   struct Storage {
     mapping(uint16 => address) mnemonicPointers;
     mapping(bytes => uint16) mnemonicIndexes;
+    mapping(bytes => bool) mnemonicExists;
   }
 
   /**
@@ -40,8 +43,24 @@ library BIP39Storage {
     if (word.length == 0) {
       revert EmptyWord();
     }
+
+    uint16 existingIndex = self.mnemonicIndexes[word];
+    if (self.mnemonicExists[word] && existingIndex != wordIndex) {
+      revert DuplicateWord(word);
+    }
+
+    address previousPointer = self.mnemonicPointers[wordIndex];
+    if (previousPointer != address(0)) {
+      bytes memory previousWord = SSTORE2.read(previousPointer);
+      if (keccak256(previousWord) != keccak256(word)) {
+        delete self.mnemonicIndexes[previousWord];
+        delete self.mnemonicExists[previousWord];
+      }
+    }
+
     self.mnemonicPointers[wordIndex] = SSTORE2.write(word);
     self.mnemonicIndexes[word] = wordIndex;
+    self.mnemonicExists[word] = true;
 
     emit WordListSet(wordIndex, word);
   }
@@ -70,6 +89,7 @@ library BIP39Storage {
   ) internal view returns (uint16) {
     bytes memory w = bytes(word);
     if (w.length == 0) revert EmptyWord();
+    if (!self.mnemonicExists[w]) revert NotFoundWord();
     uint16 idx = self.mnemonicIndexes[w];
 
     address ptr = self.mnemonicPointers[idx];

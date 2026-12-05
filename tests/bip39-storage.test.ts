@@ -40,6 +40,33 @@ describe("BIP39Storage (unit)", async () => {
     );
   });
 
+  it("setWordList: rejects duplicate words at different indices", async () => {
+    const store = await viem.deployContract("BIP39StorageHarness");
+    const duplicate = stringToHex("duplicate");
+
+    await store.write.setWordList([0, duplicate]);
+
+    await viem.assertions.revertWithCustomError(
+      store.write.setWordList([1, duplicate]),
+      store,
+      "DuplicateWord",
+    );
+  });
+
+  it("setWordList: removes the reverse lookup for an overwritten word", async () => {
+    const store = await viem.deployContract("BIP39StorageHarness");
+
+    await store.write.setWordList([1, stringToHex("old")]);
+    await store.write.setWordList([1, stringToHex("new")]);
+
+    await viem.assertions.revertWithCustomError(
+      store.read.indexOfWordList(["old"]),
+      store,
+      "NotFoundWord",
+    );
+    assert.equal(toBigInt((await store.read.indexOfWordList(["new"])) as bigint | number), 1n);
+  });
+
   it("wordList/indexOfWordList: rejects missing entries", async () => {
     const store = await viem.deployContract("BIP39StorageHarness");
 
