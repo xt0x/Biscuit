@@ -127,7 +127,7 @@ contract BiscuitFont is IBiscuitFont, Ownable {
     assembly {
       dst := add(out, 0x20)
     }
-    for (uint256 i; i < trait.pages.length; ) {
+    for (uint256 i; i < trait.pages.length;) {
       bytes memory data = SSTORE2.read(trait.pages[i]);
 
       uint256 src;
