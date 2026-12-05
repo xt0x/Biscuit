@@ -265,6 +265,39 @@ describe("BiscuitToken (unit)", async () => {
     await assert.rejects(token.read.ownerOf([0n]));
   });
 
+  it("burn: does not replenish the lifetime mint allowance", async () => {
+    const { builder } = await deployBuilder(viem, owner);
+    const token = await viem.deployContract("BiscuitToken", [
+      owner.account.address,
+      receiver.account.address,
+      500n,
+      builder.address,
+    ]);
+
+    await token.write.setMintActive([true], { account: owner.account });
+    await token.write.setBurnActive([true], { account: owner.account });
+
+    const price = toBigInt((await token.read.PRICE()) as bigint | number);
+    const maxSupply = toBigInt((await token.read.MAX_SUPPLY()) as bigint | number);
+    const batchSize = 64n;
+
+    for (let minted = 0n; minted < maxSupply; minted += batchSize) {
+      const quantity = maxSupply - minted < batchSize ? maxSupply - minted : batchSize;
+      await token.write.safeMint([quantity], {
+        account: owner.account,
+        value: price * quantity,
+      });
+    }
+
+    await token.write.burn([0n], { account: owner.account });
+    assert.equal(toBigInt((await token.read.totalSupply()) as bigint | number), maxSupply - 1n);
+
+    await assert.rejects(
+      token.write.safeMint([1n], { account: owner.account, value: price }),
+      /Exceeds token supply/,
+    );
+  });
+
   it("tokenURI/generateSVGImage/svg: require token existence", async () => {
     const { builder } = await deployBuilder(viem, owner);
     const token = await viem.deployContract("BiscuitToken", [

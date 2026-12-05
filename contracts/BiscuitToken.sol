@@ -78,7 +78,7 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
    */
   function safeMint(uint256 quantity) external payable nonReentrant {
     require(isMintActive, "Biscuit Mint Not Active");
-    require(totalSupply() + quantity <= MAX_SUPPLY, "Exceeds token supply");
+    require(_totalMinted() + quantity <= MAX_SUPPLY, "Exceeds token supply");
     require(PRICE * quantity == msg.value, "Insufficient ETH");
 
     uint256 startId = _nextTokenId();
