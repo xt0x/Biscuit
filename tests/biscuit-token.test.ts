@@ -22,6 +22,7 @@ async function deployFont(viem: ViemHarness, owner: WalletClient) {
   const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
   await font.write.addLetters([letters], { account: owner.account });
   await font.write.addDigits([digits], { account: owner.account });
+  await font.write.lockFontData({ account: owner.account });
   return font;
 }
 
@@ -33,6 +34,8 @@ async function deployBuilder(viem: ViemHarness, owner: WalletClient) {
     font.address,
     mnemonic.address,
   ]);
+  await builder.write.lockFont({ account: owner.account });
+  await builder.write.lockMnemonic({ account: owner.account });
   return { builder, font, mnemonic };
 }
 
@@ -107,7 +110,7 @@ describe("BiscuitToken (unit)", async () => {
     assert.equal(String(event.args[1]).toLowerCase(), builderB.address.toLowerCase());
   });
 
-  it("setBuilder: allows zero address (intentional)", async () => {
+  it("setBuilder: rejects addresses without contract code", async () => {
     const { builder } = await deployBuilder(viem, owner);
     const token = await viem.deployContract("BiscuitToken", [
       owner.account.address,
@@ -116,9 +119,33 @@ describe("BiscuitToken (unit)", async () => {
       builder.address,
     ]);
 
-    await token.write.setBuilder([zeroAddress], { account: owner.account });
-    const storedBuilder = (await token.read.builder()) as string;
-    assert.equal(storedBuilder.toLowerCase(), zeroAddress.toLowerCase());
+    await viem.assertions.revertWithCustomError(
+      token.write.setBuilder([zeroAddress], { account: owner.account }),
+      token,
+      "InvalidBuilderContract",
+    );
+  });
+
+  it("lockBuilder: requires immutable builder dependencies", async () => {
+    const font = await deployFont(viem, owner);
+    const mnemonic = await viem.deployContract("MockMnemonic", [words]);
+    const mutableBuilder = await viem.deployContract("BiscuitBuilder", [
+      owner.account.address,
+      font.address,
+      mnemonic.address,
+    ]);
+    const token = await viem.deployContract("BiscuitToken", [
+      owner.account.address,
+      receiver.account.address,
+      500n,
+      mutableBuilder.address,
+    ]);
+
+    await viem.assertions.revertWithCustomError(
+      token.write.lockBuilder({ account: owner.account }),
+      token,
+      "BuilderDependenciesNotLocked",
+    );
   });
 
   it("lockBuilder: onlyOwner + sets flag + emits", async () => {

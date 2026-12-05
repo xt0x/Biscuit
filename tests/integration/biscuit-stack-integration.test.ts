@@ -22,6 +22,7 @@ async function deployFont(viem: ViemHarness, owner: WalletClient) {
   const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
   await font.write.addLetters([letters], { account: owner.account });
   await font.write.addDigits([digits], { account: owner.account });
+  await font.write.lockFontData({ account: owner.account });
   return font;
 }
 
@@ -72,6 +73,8 @@ describe("BiscuitBuilder + BiscuitToken (integration)", async () => {
       fontA.address,
       mnemonicA.address,
     ]);
+    await builderB.write.lockFont({ account: owner.account });
+    await builderB.write.lockMnemonic({ account: owner.account });
 
     const token = await viem.deployContract("BiscuitToken", [
       owner.account.address,
@@ -102,6 +105,13 @@ describe("BiscuitBuilder + BiscuitToken (integration)", async () => {
     const mintedImage = (await token.read.generateSVGImage([0n])) as string;
     const mintedSvg = (await token.read.svg([0n])) as string;
     assert.equal(decodeBase64(mintedImage), mintedSvg);
+
+    await viem.assertions.revertWithCustomError(
+      fontA.write.addLetters([stringToHex("MUTATION")], { account: owner.account }),
+      fontA,
+      "FontDataIsLocked",
+    );
+    assert.equal(await token.read.svg([0n]), mintedSvg);
 
     await token.write.burn([0n], { account: owner.account });
 

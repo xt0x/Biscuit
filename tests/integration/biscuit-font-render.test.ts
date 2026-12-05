@@ -49,6 +49,7 @@ describe("BiscuitFont (integration, real fonts)", async () => {
     for (const chunk of digitsPayload.chunks) {
       await font.write.addDigits([chunk], { account: owner.account });
     }
+    await font.write.lockFontData({ account: owner.account });
 
     const mnemonic = await viem.deployContract("MockMnemonic", [WORDS]);
     const builder = await viem.deployContract("BiscuitBuilder", [

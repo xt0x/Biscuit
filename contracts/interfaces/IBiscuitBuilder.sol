@@ -17,6 +17,18 @@ interface IBiscuitBuilder {
 
   event BIP39Updated(address, address);
 
+  error InvalidFontContract(address font);
+
+  error InvalidMnemonicContract(address mnemonic);
+
+  error FontDataNotLocked();
+
+  error MnemonicDataNotLocked();
+
+  function isFontLocked() external view returns (bool);
+
+  function isMnemonicLocked() external view returns (bool);
+
   function tokenURI(uint256 tokenId, Seed memory seed) external view returns (string memory);
 
   function generateSVGImage(Seed memory seed) external view returns (string memory);

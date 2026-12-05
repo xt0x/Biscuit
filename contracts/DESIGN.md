@@ -23,6 +23,7 @@ This directory contains the on-chain system for the Biscuit NFT. It provides:
 - `BiscuitFont.sol`
   - Stores font data in SSTORE2-backed pages for letters and digits.
   - Concatenates pages on read to serve woff2 payloads.
+  - Permanently locks uploaded payloads before the builder reference is locked.
 - `Mnemonic.sol`
   - Stores a BIP-39 wordlist and exposes mnemonic generation.
   - Locks wordlist when complete to prevent mutation.
@@ -51,8 +52,9 @@ This directory contains the on-chain system for the Biscuit NFT. It provides:
 
 - `MAX_SUPPLY` and `PRICE` are constants enforced at mint time.
 - Minting and burning are gated by owner toggles.
-- Builder, font, and mnemonic references can be locked permanently.
-- Wordlist can be locked only when complete (2048 words).
+- Font payloads must be locked before the builder can lock its font reference.
+- The unique 2048-word list must be locked before the builder can lock its mnemonic reference.
+- Both builder dependencies must be locked before the token can lock its builder reference.
 
 ## Security Considerations
 

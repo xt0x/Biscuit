@@ -94,7 +94,9 @@ sequenceDiagram
 
   Operator->>Fonts: prepare font chunks
   Operator->>Font: deploy and upload chunks
+  Operator->>Font: lock font data
   Operator->>Mnemonic: deploy and set wordlist
+  Operator->>Mnemonic: lock complete wordlist
   Operator->>Builder: deploy with Font and Mnemonic
   Operator->>Builder: lock Font and Mnemonic
 

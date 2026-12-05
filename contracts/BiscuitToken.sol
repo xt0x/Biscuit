@@ -49,7 +49,7 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
     IBiscuitBuilder _builder
   ) ERC721A("Biscuit", "BISCUIT") Ownable(initialOwner) {
     _setDefaultRoyaltyChecked(receiver, feeNumerator);
-    builder = _builder;
+    _setBuilder(_builder);
   }
 
   /**
@@ -58,7 +58,7 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
    */
   function setBuilder(IBiscuitBuilder _builder) external onlyOwner whenBuilderNotLocked {
     address oldBuilder = address(builder);
-    builder = _builder;
+    _setBuilder(_builder);
 
     emit BuilderUpdated(oldBuilder, address(_builder));
   }
@@ -68,6 +68,9 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
    * @dev This cannot be reversed and is only callable by the owner when not locked.
    */
   function lockBuilder() external onlyOwner whenBuilderNotLocked {
+    if (!builder.isFontLocked() || !builder.isMnemonicLocked()) {
+      revert BuilderDependenciesNotLocked();
+    }
     isBuilderLocked = true;
 
     emit BuilderLocked();
@@ -160,6 +163,16 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
   function _setDefaultRoyaltyChecked(address receiver, uint96 feeNumerator) internal {
     require(feeNumerator <= _MAX_ROYALTY_FEE, "Royalty too high");
     _setDefaultRoyalty(receiver, feeNumerator);
+  }
+
+  /**
+   * @notice Validate and update the metadata builder reference.
+   */
+  function _setBuilder(IBiscuitBuilder _builder) internal {
+    if (address(_builder).code.length == 0) {
+      revert InvalidBuilderContract(address(_builder));
+    }
+    builder = _builder;
   }
 
   /**

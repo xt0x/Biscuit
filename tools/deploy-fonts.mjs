@@ -75,6 +75,9 @@ const main = async () => {
     await font.write.addDigits([chunk], { account: owner.account });
   }
 
+  await font.write.lockFontData({ account: owner.account });
+  console.log("Font data locked.");
+
   console.log("Done.");
 };
 

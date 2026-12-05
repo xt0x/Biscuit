@@ -2,6 +2,10 @@
 pragma solidity ^0.8.28;
 
 interface IBiscuitToken {
+  error InvalidBuilderContract(address builder);
+
+  error BuilderDependenciesNotLocked();
+
   event BuilderUpdated(address, address builder);
 
   event BuilderLocked();

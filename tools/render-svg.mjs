@@ -135,6 +135,7 @@ const renderFakeMnemonicSvg = async () => {
 
   const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
   await loadFontToContract(font, lettersChunks, digitsChunks, owner);
+  await font.write.lockFontData({ account: owner.account });
 
   const builder = await viem.deployContract("BiscuitBuilder", [
     owner.account.address,
