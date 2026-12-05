@@ -4,6 +4,12 @@ import { configVariable, defineConfig } from "hardhat/config";
 
 export default defineConfig({
   plugins: [hardhatToolboxViemPlugin],
+  paths: {
+    tests: {
+      nodejs: "./tests",
+      solidity: "./test",
+    },
+  },
   solidity: {
     profiles: {
       default: {
