@@ -84,10 +84,12 @@ contract BiscuitFont is IBiscuitFont, Ownable {
    * @notice Add a batch of font data from an existing storage contract.
    * @dev This function can only be called by the owner.
    */
-  function addLettersFromPointer(
-    address pointer,
-    uint256 len
-  ) external override onlyOwner whenFontDataUnlocked {
+  function addLettersFromPointer(address pointer, uint256 len)
+    external
+    override
+    onlyOwner
+    whenFontDataUnlocked
+  {
     _addPointer(_letters, pointer, len);
     emit LettersPageAdded(_letters.pages.length - 1, _letters.totalBytes);
   }
@@ -96,10 +98,12 @@ contract BiscuitFont is IBiscuitFont, Ownable {
    * @notice Add a batch of font data from an existing storage contract.
    * @dev This function can only be called by the owner.
    */
-  function addDigitsFromPointer(
-    address pointer,
-    uint256 len
-  ) external override onlyOwner whenFontDataUnlocked {
+  function addDigitsFromPointer(address pointer, uint256 len)
+    external
+    override
+    onlyOwner
+    whenFontDataUnlocked
+  {
     _addPointer(_digits, pointer, len);
     emit DigitsPageAdded(_digits.pages.length - 1, _digits.totalBytes);
   }

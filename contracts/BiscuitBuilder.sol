@@ -95,10 +95,12 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
    * @notice Given a token ID and seed, construct a token URI for a Biscuit token.
    * @dev The returned value may be a base64 encoded data URI or an API URL.
    */
-  function tokenURI(
-    uint256 tokenId,
-    Seed calldata seed
-  ) external view override returns (string memory) {
+  function tokenURI(uint256 tokenId, Seed calldata seed)
+    external
+    view
+    override
+    returns (string memory)
+  {
     return BiscuitMetadata.tokenURI(tokenId, generateSVGParams(seed));
   }
 
@@ -119,15 +121,16 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
   /**
    * @notice Generates parameters necessary for SVG rendering.
    */
-  function generateSVGParams(
-    Seed calldata seed
-  ) internal view returns (BiscuitRenderer.SVGParams memory) {
-    return
-      BiscuitRenderer.SVGParams({
-        letters: bytes(Base64.encode(font.letters())),
-        digits: bytes(Base64.encode(font.digits())),
-        mnemonic: mnemonic.generateMnemonic(seed.mnemonicStrength, seed.mnemonicSeed)
-      });
+  function generateSVGParams(Seed calldata seed)
+    internal
+    view
+    returns (BiscuitRenderer.SVGParams memory)
+  {
+    return BiscuitRenderer.SVGParams({
+      letters: bytes(Base64.encode(font.letters())),
+      digits: bytes(Base64.encode(font.digits())),
+      mnemonic: mnemonic.generateMnemonic(seed.mnemonicStrength, seed.mnemonicSeed)
+    });
   }
 
   /**
@@ -159,10 +162,12 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
   /**
    * @notice Generate a seed from entropy committed before the mint starts.
    */
-  function generateSeedFromEntropy(
-    uint256 tokenId,
-    bytes32 entropy
-  ) external pure override returns (Seed memory) {
+  function generateSeedFromEntropy(uint256 tokenId, bytes32 entropy)
+    external
+    pure
+    override
+    returns (Seed memory)
+  {
     return _generateSeed(tokenId, entropy);
   }
 
@@ -173,10 +178,9 @@ contract BiscuitBuilder is Ownable, IBiscuitBuilder {
     uint256 randomness = uint256(keccak256(abi.encode(entropy, tokenId)));
     uint256 strengthIndex = 8;
 
-    return
-      Seed({
-        mnemonicSeed: keccak256(abi.encode(randomness)),
-        mnemonicStrength: (Utils.random(randomness, strengthIndex) + 1) << 5 // Must be a multiple of 32 from 32 to 256
-      });
+    return Seed({
+      mnemonicSeed: keccak256(abi.encode(randomness)),
+      mnemonicStrength: (Utils.random(randomness, strengthIndex) + 1) << 5 // Must be a multiple of 32 from 32 to 256
+    });
   }
 }

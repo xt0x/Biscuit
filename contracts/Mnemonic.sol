@@ -41,10 +41,12 @@ contract Mnemonic is IMnemonic, Ownable {
   /**
    * @notice Generate a BIP39 mnemonic from the given seed.
    */
-  function generateMnemonic(
-    uint256 strength,
-    bytes32 seed
-  ) public view override returns (string[] memory) {
+  function generateMnemonic(uint256 strength, bytes32 seed)
+    public
+    view
+    override
+    returns (string[] memory)
+  {
     return BIP39.generate(bip39Storage, strength, seed);
   }
 
@@ -59,10 +61,11 @@ contract Mnemonic is IMnemonic, Ownable {
    * @notice Register or overwrite a word at the given index.
    * @dev Only callable by the owner when not locked.
    */
-  function setWordList(
-    uint16 wordIndex,
-    bytes calldata word
-  ) external onlyOwner whenSetWordListUnlocked {
+  function setWordList(uint16 wordIndex, bytes calldata word)
+    external
+    onlyOwner
+    whenSetWordListUnlocked
+  {
     if (!bip39Storage.isWordSet(wordIndex)) {
       unchecked {
         ++wordListCount;

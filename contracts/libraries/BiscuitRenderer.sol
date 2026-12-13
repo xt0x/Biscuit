@@ -5,6 +5,7 @@ pragma solidity ^0.8.28;
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
 /// @title BiscuitRenderer
+/// @dev The packed strings below concatenate display text for SVG output.
 library BiscuitRenderer {
   using Strings for uint256;
 
@@ -35,56 +36,60 @@ library BiscuitRenderer {
   /**
    * @notice Generate the complete SVG code for the given params.
    */
+  // forge-lint: disable-next-item(encode-packed-collision)
   function _generateSVG(SVGParams memory params) internal pure returns (string memory) {
-    return
-      string(
-        // prettier-ignore
-        abi.encodePacked(
-          '<svg viewBox="0 0 540 540" xmlns="http://www.w3.org/2000/svg" style="width:100%;background:#fff;">',
-            '<defs>',
-              '<style>',
-                '@font-face{',
-                  'font-display: swap;',
-                  'font-family: "Inter";',
-                  'font-style: italic;',
-                  'font-weight: 700;',
-                  'src: url("data:font/woff2;base64,', params.digits, '"); format("woff2");',
-                '}',
-                '@font-face{',
-                  'font-display: swap;',
-                  'font-family: "Caveat";',
-                  'font-style: normal;',
-                  'font-weight: 700;',
-                  'src: url("data:font/woff2;base64,', params.letters, '"); format("woff2");',
-                '}',
-                '.index {',
-                  'fill: #000;',
-                  'font-family: "Inter";',
-                  'font-size: 6px;',
-                '}',
-                '.mnemonic {',
-                  'fill: #000;',
-                  'font-family: "Caveat";',
-                  'font-size: 24px;',
-                  'font-weight: 700;',
-                '}',
-              '</style>',
-              '<path id="path" d="M0 0 90 0" stroke="#000" stroke-width="0.2"/>',
-              _generatePathRow(),
-            '</defs>',
-            '<rect width="540" height="540" fill="#fff"/>',
-            '<g transform="translate(60, 208)">',
-              _generatePathColumn(),
-              _generateArt(params.mnemonic),
-            '</g>',
-          '</svg>'
-        )
-      );
+    return string(
+      abi.encodePacked(
+        '<svg viewBox="0 0 540 540" xmlns="http://www.w3.org/2000/svg" style="width:100%;background:#fff;">',
+        "<defs>",
+        "<style>",
+        "@font-face{",
+        "font-display: swap;",
+        'font-family: "Inter";',
+        "font-style: italic;",
+        "font-weight: 700;",
+        'src: url("data:font/woff2;base64,',
+        params.digits,
+        '"); format("woff2");',
+        "}",
+        "@font-face{",
+        "font-display: swap;",
+        'font-family: "Caveat";',
+        "font-style: normal;",
+        "font-weight: 700;",
+        'src: url("data:font/woff2;base64,',
+        params.letters,
+        '"); format("woff2");',
+        "}",
+        ".index {",
+        "fill: #000;",
+        'font-family: "Inter";',
+        "font-size: 6px;",
+        "}",
+        ".mnemonic {",
+        "fill: #000;",
+        'font-family: "Caveat";',
+        "font-size: 24px;",
+        "font-weight: 700;",
+        "}",
+        "</style>",
+        '<path id="path" d="M0 0 90 0" stroke="#000" stroke-width="0.2"/>',
+        _generatePathRow(),
+        "</defs>",
+        '<rect width="540" height="540" fill="#fff"/>',
+        '<g transform="translate(60, 208)">',
+        _generatePathColumn(),
+        _generateArt(params.mnemonic),
+        "</g>",
+        "</svg>"
+      )
+    );
   }
 
   /**
    * @notice Index and mnemonic in place.
    */
+  // forge-lint: disable-next-item(encode-packed-collision)
   function _generateArt(string[] memory data) internal pure returns (bytes memory) {
     unchecked {
       bytes memory out;
@@ -93,18 +98,22 @@ library BiscuitRenderer {
       for (uint256 i; i < _COLS; ++i) {
         for (uint256 j; j < _ROWS; ++j) {
           uint256 idx = i * _ROWS + j;
-          // prettier-ignore
           out = abi.encodePacked(
             out,
-            '<text class="index" ', 'x="', (i * _STEP_X).toString(), '" y="', (j * _STEP_Y).toString(), '">',
-              (idx + 1).toString(),
+            '<text class="index" ',
+            'x="',
+            (i * _STEP_X).toString(),
+            '" y="',
+            (j * _STEP_Y).toString(),
+            '">',
+            (idx + 1).toString(),
             ". </text>",
             '<text class="mnemonic" x="',
-              (i * _STEP_X + _LETTERS_START_OFFSET_X).toString(),
-              '" y="',
-              (j * _STEP_Y + _LINE_AND_WORD_OFFSET_Y).toString(),
+            (i * _STEP_X + _LETTERS_START_OFFSET_X).toString(),
+            '" y="',
+            (j * _STEP_Y + _LINE_AND_WORD_OFFSET_Y).toString(),
             '">',
-              idx < dataLength ? data[idx] : "",
+            idx < dataLength ? data[idx] : "",
             "</text>"
           );
         }
@@ -116,14 +125,13 @@ library BiscuitRenderer {
   /**
    * @notice Generate the SVG code for a single underline row.
    */
+  // forge-lint: disable-next-item(encode-packed-collision)
   function _generatePathRow() internal pure returns (bytes memory) {
     unchecked {
       bytes memory rowPaths;
       for (uint256 i; i < _COLS; ++i) {
-        // prettier-ignore
         rowPaths = abi.encodePacked(
-          rowPaths,
-          '<use href="#path" x="', (i * _STEP_X).toString(), '" y="0"/>'
+          rowPaths, '<use href="#path" x="', (i * _STEP_X).toString(), '" y="0"/>'
         );
       }
       return abi.encodePacked('<g id="row">', rowPaths, "</g>");
@@ -133,14 +141,16 @@ library BiscuitRenderer {
   /**
    * @notice Generate the SVG code for the entire 4x6 underline.
    */
+  // forge-lint: disable-next-item(encode-packed-collision)
   function _generatePathColumn() internal pure returns (bytes memory) {
     unchecked {
       bytes memory colPaths;
       for (uint256 i; i < _ROWS; ++i) {
-        // prettier-ignore
         colPaths = abi.encodePacked(
           colPaths,
-          '<use href="#row" y="', (i * _STEP_Y + _LINE_AND_WORD_OFFSET_Y).toString(), '"/>'
+          '<use href="#row" y="',
+          (i * _STEP_Y + _LINE_AND_WORD_OFFSET_Y).toString(),
+          '"/>'
         );
       }
       return abi.encodePacked('<g id="grid" x="196" y="160">', colPaths, "</g>");
