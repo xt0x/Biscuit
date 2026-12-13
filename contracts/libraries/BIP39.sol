@@ -81,19 +81,17 @@ library BIP39 {
    * @param  seed Input value used as an entropy source.
    * @return mnemonic Array of words (length 3–24).
    */
-  function generate(
-    BIP39Storage.Storage storage self,
-    uint256 strength,
-    bytes32 seed
-  ) internal view returns (string[] memory) {
+  function generate(BIP39Storage.Storage storage self, uint256 strength, bytes32 seed)
+    internal
+    view
+    returns (string[] memory)
+  {
     if (
-      strength % _STEP_STRENGTH_BITS != 0 ||
-      strength < _MIN_STRENGTH_BITS ||
-      strength > _MAX_STRENGTH_BITS
+      strength % _STEP_STRENGTH_BITS != 0 || strength < _MIN_STRENGTH_BITS
+        || strength > _MAX_STRENGTH_BITS
     ) {
       revert InvalidStrengthValue(
-        "Must be a multiple of 32 between 32 and 256, but it is not",
-        strength
+        "Must be a multiple of 32 between 32 and 256, but it is not", strength
       );
     }
     bytes memory entropy = _slice(seed, strength / _BITS_PER_BYTE);
@@ -107,19 +105,18 @@ library BIP39 {
    * @param  words The mnemonic (3–24 words, multiple of 3).
    * @return entropy The original entropy bytes.
    */
-  function toEntropy(
-    BIP39Storage.Storage storage self,
-    string[] calldata words
-  ) internal view returns (bytes memory) {
+  function toEntropy(BIP39Storage.Storage storage self, string[] calldata words)
+    internal
+    view
+    returns (bytes memory)
+  {
     uint256 wordCount = words.length;
     if (
-      wordCount % _WORD_COUNT_STEP != 0 ||
-      wordCount < _MIN_WORD_COUNT ||
-      wordCount > _MAX_WORD_COUNT
+      wordCount % _WORD_COUNT_STEP != 0 || wordCount < _MIN_WORD_COUNT
+        || wordCount > _MAX_WORD_COUNT
     ) {
       revert InvalidMnemonicLength(
-        "Must be a multiple of 3 between 3 and 24, but it is not",
-        wordCount
+        "Must be a multiple of 3 between 3 and 24, but it is not", wordCount
       );
     }
 
@@ -167,19 +164,18 @@ library BIP39 {
    * @param  entropy Entropy bytes (4–32 bytes, step 4).
    * @return mnemonic Array of words (length 3–24).
    */
-  function _toMnemonic(
-    BIP39Storage.Storage storage self,
-    bytes memory entropy
-  ) internal view returns (string[] memory) {
+  function _toMnemonic(BIP39Storage.Storage storage self, bytes memory entropy)
+    internal
+    view
+    returns (string[] memory)
+  {
     uint256 entropyLen = entropy.length;
     if (
-      entropyLen % _STEP_ENTROPY_BYTES != 0 ||
-      entropyLen < _MIN_ENTROPY_BYTES ||
-      entropyLen > _MAX_ENTROPY_BYTES
+      entropyLen % _STEP_ENTROPY_BYTES != 0 || entropyLen < _MIN_ENTROPY_BYTES
+        || entropyLen > _MAX_ENTROPY_BYTES
     ) {
       revert InvalidEntropyLength(
-        "Must be a multiple of 4 between 4 and 32, but it is not",
-        entropyLen
+        "Must be a multiple of 4 between 4 and 32, but it is not", entropyLen
       );
     }
 
@@ -198,10 +194,9 @@ library BIP39 {
 
       // Concatenate entropy|checksum into one bitstring.
       uint256 concatLo = (entVal << checksumBits) | checksum; // Lower 256bits
-      uint256 concatHi =
-        totalBits > 256
-          ? (entVal >> (256 - checksumBits)) // Upper 8bits
-          : 0;
+      uint256 concatHi = totalBits > 256
+        ? (entVal >> (256 - checksumBits))  // Upper 8bits
+        : 0;
 
       return _indicesToWords(self, concatLo, concatHi, totalBits, wordCount);
     }
@@ -258,10 +253,9 @@ library BIP39 {
       for (uint256 i; i < wordCount; ++i) {
         uint256 bitOffset = totalBits - _BITS_PER_WORD * (i + 1);
 
-        uint256 idx =
-          bitOffset + 11 <= 256
-            ? (concatLo >> bitOffset) & _BITMASK_WORD_INDEX
-            : ((concatLo >> bitOffset) | (concatHi << (256 - bitOffset))) & _BITMASK_WORD_INDEX;
+        uint256 idx = bitOffset + 11 <= 256
+          ? (concatLo >> bitOffset) & _BITMASK_WORD_INDEX
+          : ((concatLo >> bitOffset) | (concatHi << (256 - bitOffset))) & _BITMASK_WORD_INDEX;
 
         mnemonic[i] = self.wordList(uint16(idx));
       }

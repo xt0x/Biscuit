@@ -51,12 +51,10 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
     _;
   }
 
-  constructor(
-    address initialOwner,
-    address receiver,
-    uint96 feeNumerator,
-    IBiscuitBuilder _builder
-  ) ERC721A("Biscuit", "BISCUIT") Ownable(initialOwner) {
+  constructor(address initialOwner, address receiver, uint96 feeNumerator, IBiscuitBuilder _builder)
+    ERC721A("Biscuit", "BISCUIT")
+    Ownable(initialOwner)
+  {
     _setDefaultRoyaltyChecked(receiver, feeNumerator);
     _setBuilder(_builder);
   }
@@ -209,9 +207,11 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
    * @notice Return the revealed seed for a minted token.
    * @dev Preserves the ABI of the former public seeds mapping.
    */
-  function seeds(
-    uint256 tokenId
-  ) public view returns (bytes32 mnemonicSeed, uint256 mnemonicStrength) {
+  function seeds(uint256 tokenId)
+    public
+    view
+    returns (bytes32 mnemonicSeed, uint256 mnemonicStrength)
+  {
     if (!isEntropyRevealed || tokenId >= _totalMinted()) return (bytes32(0), 0);
 
     IBiscuitBuilder.Seed memory seed = _seedForToken(tokenId);
@@ -223,9 +223,8 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
    */
   function _seedForToken(uint256 tokenId) internal view returns (IBiscuitBuilder.Seed memory) {
     if (!isEntropyRevealed) revert EntropyNotRevealed();
-    bytes32 tokenEntropy = keccak256(
-      abi.encode(collectionEntropy, address(this), block.chainid, tokenId)
-    );
+    bytes32 tokenEntropy =
+      keccak256(abi.encode(collectionEntropy, address(this), block.chainid, tokenId));
     return builder.generateSeedFromEntropy(tokenId, tokenEntropy);
   }
 
@@ -262,9 +261,13 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
   /**
    * @notice Interface support determination.
    */
-  function supportsInterface(
-    bytes4 interfaceId
-  ) public view virtual override(ERC721A, ERC2981) returns (bool) {
+  function supportsInterface(bytes4 interfaceId)
+    public
+    view
+    virtual
+    override(ERC721A, ERC2981)
+    returns (bool)
+  {
     return ERC721A.supportsInterface(interfaceId) || ERC2981.supportsInterface(interfaceId);
   }
 
@@ -276,7 +279,7 @@ contract BiscuitToken is IBiscuitToken, ERC721A, Ownable, ReentrancyGuard, ERC29
     uint256 balance = address(this).balance;
     require(balance > 0, "No ether left to withdraw");
     // send ETH to msg.sender
-    (bool success, ) = (msg.sender).call{value: balance}("");
+    (bool success,) = (msg.sender).call{value: balance}("");
     require(success, "Transfer failed.");
   }
 }

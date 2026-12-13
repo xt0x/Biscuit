@@ -83,10 +83,11 @@ library BIP39Storage {
    * @param self Storage Reference
    * @param word The word you want to search for (UTF-8)
    */
-  function indexOfWordList(
-    Storage storage self,
-    string calldata word
-  ) internal view returns (uint16) {
+  function indexOfWordList(Storage storage self, string calldata word)
+    internal
+    view
+    returns (uint16)
+  {
     bytes memory w = bytes(word);
     if (w.length == 0) revert EmptyWord();
     if (!self.mnemonicExists[w]) revert NotFoundWord();

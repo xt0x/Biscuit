@@ -7,6 +7,12 @@
     "source.fixAll.eslint": "explicit"
   },
   "[solidity]": {
-    "editor.defaultFormatter": "esbenp.prettier-vscode"
-  }
+    "editor.defaultFormatter": "JuanBlanco.solidity"
+  },
+  "solidity.formatter": "forge",
+  "solidity.remappings": [
+    "forge-std/=lib/forge-std/src/",
+    "@openzeppelin/contracts/=node_modules/@openzeppelin/contracts/",
+    "erc721a/=node_modules/erc721a/"
+  ]
 }

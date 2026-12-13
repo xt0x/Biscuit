@@ -1,0 +1,71 @@
+version: "3"
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  install:
+    desc: Install pinned pnpm packages and Forge dependencies
+    cmds:
+      - pnpm install --frozen-lockfile
+      - forge install
+
+  build:
+    desc: Compile contracts, scripts and test harnesses
+    cmds:
+      - forge build
+
+  test:
+    desc: Run the full Forge and Anvil suites
+    cmds:
+      - pnpm test
+
+  test:unit:
+    desc: Run Solidity unit tests
+    cmds:
+      - forge test --match-path 'tests/unit/*.t.sol'
+
+  test:fuzz:
+    desc: Run Forge fuzz tests
+    cmds:
+      - forge test --match-path 'tests/fuzz/*.t.sol'
+
+  test:invariant:
+    desc: Exercise state transitions with Forge handlers
+    cmds:
+      - forge test --match-path 'tests/invariant/*.t.sol'
+
+  test:integration:
+    desc: Test the contract stack, rendering and deployment on local EVMs
+    cmds:
+      - forge test --match-path 'tests/integration/*.t.sol'
+      - pnpm test:node
+
+  gas:
+    desc: Report gas for unit and integration tests with production bytecode
+    cmds:
+      - FOUNDRY_PROFILE=production forge test --gas-report --match-path 'tests/{unit,integration}/*.t.sol'
+
+  snapshot:
+    desc: Update the gas baseline for deterministic unit tests
+    cmds:
+      - FOUNDRY_PROFILE=production forge snapshot --match-path 'tests/unit/*.t.sol'
+
+  render:
+    desc: Prepare the fonts and render a preview on a temporary Anvil node
+    cmds:
+      - pnpm render
+
+  format:
+    desc: Format Solidity with Forge and project files with Prettier
+    cmds:
+      - pnpm format
+
+  check:
+    desc: Run the same checks as CI without updating the gas baseline
+    cmds:
+      - FOUNDRY_PROFILE=production forge build contracts script --sizes
+      - FOUNDRY_PROFILE=production forge snapshot --match-path 'tests/unit/*.t.sol' --check
+      - FOUNDRY_PROFILE=ci pnpm check

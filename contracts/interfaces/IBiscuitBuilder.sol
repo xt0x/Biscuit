@@ -37,8 +37,8 @@ interface IBiscuitBuilder {
 
   function generateSeed(uint256 tokenId) external view returns (Seed memory);
 
-  function generateSeedFromEntropy(
-    uint256 tokenId,
-    bytes32 entropy
-  ) external pure returns (Seed memory);
+  function generateSeedFromEntropy(uint256 tokenId, bytes32 entropy)
+    external
+    pure
+    returns (Seed memory);
 }

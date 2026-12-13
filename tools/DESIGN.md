@@ -13,5 +13,5 @@
 - `generate-fake-mnemonic-wordlist.mjs` replaces the tracked JSON with 2,048
   randomly sampled words. Run it only when intentionally changing the list.
 
-Use `pnpm render` to prepare the fonts and rebuild before previewing.
+Use `task render` to prepare the fonts and rebuild before previewing.
 See [deployment](../script/DESIGN.md) for the Forge scripts.
