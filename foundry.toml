@@ -3,7 +3,7 @@ src = "contracts"
 test = "tests"
 script = "script"
 out = "outputs/forge"
-cache_path = "cache-forge"
+cache_path = "cache"
 libs = ["lib", "node_modules"]
 fs_permissions = [{ access = "read", path = "./assets" }]
 auto_detect_remappings = false

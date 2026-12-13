@@ -6,7 +6,7 @@
   <img alt="CI" src="https://img.shields.io/badge/CI-enabled-blue" />
   <img alt="License" src="https://img.shields.io/badge/license-GPL--3.0-blue" />
   <img alt="Solidity" src="https://img.shields.io/badge/solidity-0.8.28-363636" />
-  <img alt="Hardhat" src="https://img.shields.io/badge/hardhat-3.2.0-FFDB1A" />
+  <img alt="Foundry" src="https://img.shields.io/badge/Foundry-1.10.0-303030" />
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.8.3-3178C6" />
   <img alt="Node" src="https://img.shields.io/badge/node-%3E%3D22.13.0-339933" />
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-10.30.0-F69220" />
@@ -37,7 +37,7 @@ corepack enable
 ./start.sh
 ```
 
-Manual steps:
+To run the commands manually
 
 ```shell
 pnpm install
@@ -47,35 +47,31 @@ pnpm render
 
 Outputs are written to `outputs/`.
 
-## Config
+## Configuration
 
-Copy `.env.example` to `.env` and fill:
-
-- `SEPOLIA_RPC_URL`
-- `SEPOLIA_PRIVATE_KEY` (never commit this or use a wallet with real funds)
-
-Hardhat loads `.env` automatically via `dotenv/config`.
+Local development requires no RPC credentials. For deployment options,
+see the [Forge scripts](script/DESIGN.md).
 
 ## Architecture
 
 <pre><code>biscuit/
 ├── .github/          # GitHub configuration
 │   └── workflows/    # CI workflows
-├── artifacts/        # Hardhat build artifacts
 ├── assets/           # Fonts, wordlists, and branding assets
 │   ├── branding/     # README images
 │   ├── fonts/        # Font sources and subsets
 │   │   ├── caveat/   # Caveat font files
 │   │   └── inter/    # Inter font files
 │   └── mnemonic/     # Wordlists for mnemonic generation
-├── cache/            # Hardhat compiler cache
+├── cache/            # Foundry compiler cache
 ├── contracts/        # Solidity contracts and libraries
 │   ├── interfaces/   # Contract interfaces
 │   └── libraries/     # Shared libraries (rendering, utils)
-├── ignition/         # Hardhat Ignition modules
+├── lib/              # Forge dependencies
+├── script/           # Deployment scripts
 ├── tests/            # Forge and TypeScript tests
 │   └── integration/  # Integration tests
-├── tools/            # Node/Hardhat developer utilities
+├── tools/            # Node and Anvil utilities
 └── outputs/          # Local outputs (generated SVGs, scratch files)
 </code></pre>
 
