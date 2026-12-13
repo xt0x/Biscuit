@@ -17,8 +17,8 @@
     "fonts:deploy": "hardhat run tools/deploy-fonts.mjs",
     "ci": "pnpm check",
     "check": "pnpm lint && pnpm format:check && pnpm test",
-    "test": "hardhat test",
-    "test:solidity": "hardhat test solidity",
+    "test": "pnpm test:solidity && pnpm test:node",
+    "test:solidity": "forge test",
     "test:node": "hardhat test nodejs"
   },
   "devDependencies": {

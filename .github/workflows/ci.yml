@@ -41,4 +41,4 @@ jobs:
           FOUNDRY_PROFILE=production forge build contracts --sizes
 
       - name: Check
-        run: pnpm check
+        run: FOUNDRY_PROFILE=ci pnpm check

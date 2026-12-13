@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {BIP39Storage} from "../libraries/BIP39Storage.sol";
+import {BIP39Storage} from "../../contracts/libraries/BIP39Storage.sol";
 
 /// @title BIP39Storage Test Harness
 /// @notice Exposes BIP39Storage library functions for unit tests.
 contract BIP39StorageHarness {
   using BIP39Storage for BIP39Storage.Storage;
-
-  error WordIndexOutOfRange(uint16 wordIndex);
-  error EmptyWord();
-  error DuplicateWord(bytes word);
-  error NotFoundWord();
 
   BIP39Storage.Storage private store;
 
