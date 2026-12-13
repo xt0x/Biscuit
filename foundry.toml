@@ -5,6 +5,7 @@ script = "script"
 out = "outputs/forge"
 cache_path = "cache-forge"
 libs = ["lib", "node_modules"]
+fs_permissions = [{ access = "read", path = "./assets" }]
 auto_detect_remappings = false
 remappings = [
   "forge-std/=lib/forge-std/src/",
