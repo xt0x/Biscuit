@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {BiscuitMetadata} from "../libraries/BiscuitMetadata.sol";
-import {BiscuitRenderer} from "../libraries/BiscuitRenderer.sol";
+import {BiscuitMetadata} from "../../contracts/libraries/BiscuitMetadata.sol";
+import {BiscuitRenderer} from "../../contracts/libraries/BiscuitRenderer.sol";
 
 contract BiscuitMetadataHarness {
   function tokenURI(
@@ -12,9 +12,7 @@ contract BiscuitMetadataHarness {
     string[] calldata mnemonic
   ) external pure returns (string memory) {
     BiscuitRenderer.SVGParams memory params = BiscuitRenderer.SVGParams({
-      letters: letters,
-      digits: digits,
-      mnemonic: mnemonic
+      letters: letters, digits: digits, mnemonic: mnemonic
     });
     return BiscuitMetadata.tokenURI(tokenId, params);
   }
@@ -25,9 +23,7 @@ contract BiscuitMetadataHarness {
     string[] calldata mnemonic
   ) external pure returns (string memory) {
     BiscuitRenderer.SVGParams memory params = BiscuitRenderer.SVGParams({
-      letters: letters,
-      digits: digits,
-      mnemonic: mnemonic
+      letters: letters, digits: digits, mnemonic: mnemonic
     });
     return BiscuitMetadata.generateSVGImage(params);
   }
@@ -36,10 +32,11 @@ contract BiscuitMetadataHarness {
     return BiscuitMetadata.attributes(values);
   }
 
-  function trait(
-    string calldata traitType,
-    string calldata traitValue
-  ) external pure returns (bytes memory) {
+  function trait(string calldata traitType, string calldata traitValue)
+    external
+    pure
+    returns (bytes memory)
+  {
     return BiscuitMetadata.trait(traitType, traitValue);
   }
 }

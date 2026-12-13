@@ -7,7 +7,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {BiscuitToken} from "../../contracts/BiscuitToken.sol";
 import {BiscuitBuilder} from "../../contracts/BiscuitBuilder.sol";
 import {BiscuitFont} from "../../contracts/BiscuitFont.sol";
-import {MockMnemonic} from "../../contracts/test/MockMnemonic.sol";
+import {MockMnemonic} from "../mocks/MockMnemonic.sol";
 
 abstract contract BiscuitTestBase is Test {
   address internal constant OTHER = address(0xCAFE);

@@ -1,4 +1,4 @@
-import { network } from "hardhat";
+import { withAnvil } from "./anvil.mjs";
 import { stringToHex, toHex } from "viem";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -87,30 +87,8 @@ const writeSvg = async (outUrl, svg) => {
   return outPath;
 };
 
-const loadFontToContract = async (font, lettersChunks, digitsChunks, owner) => {
-  for (let i = 0; i < lettersChunks.length; i += 1) {
-    await font.write.addLetters([lettersChunks[i]], { account: owner.account });
-  }
-  for (let i = 0; i < digitsChunks.length; i += 1) {
-    await font.write.addDigits([digitsChunks[i]], { account: owner.account });
-  }
-};
-
-const loadWordlistToContract = async (mnemonic, wordlist, owner) => {
-  for (let i = 0; i < wordlist.length; i += 1) {
-    await mnemonic.write.setWordList([i, stringToHex(wordlist[i])], {
-      account: owner.account,
-    });
-    if ((i + 1) % 256 === 0) {
-      console.log(`Wordlist: ${i + 1}/${wordlist.length}`);
-    }
-  }
-  await mnemonic.write.lockWordList({ account: owner.account });
-};
-
-const renderSimpleSvg = async () => {
-  const { viem } = await network.connect();
-  const renderer = await viem.deployContract("BiscuitRendererHarness");
+const renderSimpleSvg = async ({ deploy }) => {
+  const renderer = await deploy("BiscuitRendererHarness");
 
   const letters = stringToHex(await loadBase64(LETTERS_WOFF2, "Letters"));
   const digits = stringToHex(await loadBase64(DIGITS_WOFF2, "Digits"));
@@ -122,26 +100,24 @@ const renderSimpleSvg = async () => {
   console.log(outPath);
 };
 
-const renderFakeMnemonicSvg = async () => {
+const renderFakeMnemonicSvg = async ({ deploy, owner, wait }) => {
   const wordlist = await loadWordlist({ exactLength: 2048 });
   const lettersChunks = await loadChunks(LETTERS_CHUNKS_PATH, "Letters");
   const digitsChunks = await loadChunks(DIGITS_CHUNKS_PATH, "Digits");
 
-  const { viem } = await network.connect();
-  const [owner] = await viem.getWalletClients();
+  const mnemonic = await deploy("Mnemonic", [owner]);
+  for (const [index, word] of wordlist.entries()) {
+    await wait(mnemonic.write.setWordList([index, stringToHex(word)]));
+    if ((index + 1) % 256 === 0) console.log(`Wordlist ${index + 1}/${wordlist.length}`);
+  }
+  await wait(mnemonic.write.lockWordList());
 
-  const mnemonic = await viem.deployContract("Mnemonic", [owner.account.address]);
-  await loadWordlistToContract(mnemonic, wordlist, owner);
+  const font = await deploy("BiscuitFont", [owner]);
+  for (const chunk of lettersChunks) await wait(font.write.addLetters([chunk]));
+  for (const chunk of digitsChunks) await wait(font.write.addDigits([chunk]));
+  await wait(font.write.lockFontData());
 
-  const font = await viem.deployContract("BiscuitFont", [owner.account.address]);
-  await loadFontToContract(font, lettersChunks, digitsChunks, owner);
-  await font.write.lockFontData({ account: owner.account });
-
-  const builder = await viem.deployContract("BiscuitBuilder", [
-    owner.account.address,
-    font.address,
-    mnemonic.address,
-  ]);
+  const builder = await deploy("BiscuitBuilder", [owner, font.address, mnemonic.address]);
 
   const rawSeed = randomBytes(32);
   const seedWithHashed = await builder.read.generateSeedFromEntropy([1n, toHex(rawSeed)]);
@@ -155,7 +131,7 @@ const renderFakeMnemonicSvg = async () => {
   ]);
 
   console.log(`Seed (raw): 0x${rawSeed.toString("hex")}`);
-  console.log(`Seed (keccak256): ${seedWithHashed.mnemonicSeed}`);
+  console.log(`Derived seed: ${seedWithHashed.mnemonicSeed}`);
   console.log(`Strength: ${seedWithHashed.mnemonicStrength}`);
   console.log(`Mnemonic (${words.length} words): ${words.join(" ")}`);
   console.log(outPath);
@@ -163,9 +139,9 @@ const renderFakeMnemonicSvg = async () => {
 
 const main = async () => {
   if (process.env.BISCUIT_RENDER_MODE === "fake-mnemonic") {
-    await renderFakeMnemonicSvg();
+    await withAnvil(renderFakeMnemonicSvg);
   } else {
-    await renderSimpleSvg();
+    await withAnvil(renderSimpleSvg);
   }
 };
 

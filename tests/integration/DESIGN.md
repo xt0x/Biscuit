@@ -1,18 +1,13 @@
-# Integration Tests Design
+# Integration tests
 
-## Purpose
+The Solidity suites exercise the complete 2,048-word list and the lifecycle
+from builder configuration through mint, reveal, render, burn and withdrawal.
 
-Integration tests validate that multiple contracts work together as a system.
-They focus on deployment flow, cross-contract wiring, and end-to-end rendering.
+Each TypeScript test launches its own Anvil node on a dynamically assigned
+loopback port and uses viem with compiled Forge artifacts. Font preparation
+is required. A failed preparation fails the suite.
 
-## Coverage
-
-- Full stack deployments with builder, font, and mnemonic contracts.
-- Rendering pipelines from seed to SVG and metadata.
-- Font upload and retrieval behavior under realistic usage.
-
-## Guidelines
-
-- Keep test setup explicit and reproducible.
-- Prefer realistic data flows over heavy mocking.
-- Assert on structural output instead of full string equality when possible.
+The small fixed rendering fixture checks the original SVG and JSON bytes.
+Update its SHA-256 digests only after reviewing an intentional output change.
+The real-font test also compares the embedded WOFF2 bytes with the prepared
+files and writes the preview and decoded metadata to `outputs/`.
