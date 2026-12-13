@@ -2,8 +2,8 @@
 pragma solidity ^0.8.28;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
-import {SSTORE2} from "./libs/SSTORE2.sol";
-import {Memory} from "./libs/Memory.sol";
+import {SSTORE2} from "./libraries/SSTORE2.sol";
+import {Memory} from "./libraries/Memory.sol";
 import {IBiscuitFont} from "./interfaces/IBiscuitFont.sol";
 
 /// @notice Stores font data in SSTORE2-backed pages.

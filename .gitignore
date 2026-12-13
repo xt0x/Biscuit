@@ -35,3 +35,6 @@ assets/fonts/**/*
 !assets/fonts/**/LICENSE
 !assets/fonts/**/*.ttf
 
+# Foundry
+/cache-forge/
+/broadcast/

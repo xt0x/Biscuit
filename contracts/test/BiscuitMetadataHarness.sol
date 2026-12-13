@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {BiscuitMetadata} from "../libs/BiscuitMetadata.sol";
-import {BiscuitRenderer} from "../libs/BiscuitRenderer.sol";
+import {BiscuitMetadata} from "../libraries/BiscuitMetadata.sol";
+import {BiscuitRenderer} from "../libraries/BiscuitRenderer.sol";
 
 contract BiscuitMetadataHarness {
   function tokenURI(

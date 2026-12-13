@@ -8,3 +8,9 @@ pnpm-lock.yaml
 references
 tmp
 assets/fonts/**/*.subset.chunks.json
+cache-forge
+broadcast
+lib
+outputs
+tests/**/*.sol
+script/**/*.sol

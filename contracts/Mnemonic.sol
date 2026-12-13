@@ -2,8 +2,8 @@
 pragma solidity ^0.8.28;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
-import {BIP39} from "./libs/BIP39.sol";
-import {BIP39Storage} from "./libs/BIP39Storage.sol";
+import {BIP39} from "./libraries/BIP39.sol";
+import {BIP39Storage} from "./libraries/BIP39Storage.sol";
 import {IMnemonic} from "./interfaces/IMnemonic.sol";
 
 /// @notice Stores a BIP39 wordlist and exposes mnemonic generation/validation.

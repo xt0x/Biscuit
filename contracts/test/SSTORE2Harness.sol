@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {SSTORE2} from "../libs/SSTORE2.sol";
+import {SSTORE2} from "../libraries/SSTORE2.sol";
 
 /// @title SSTORE2 Test Harness
 /// @notice Exposes SSTORE2 library functions for unit tests.

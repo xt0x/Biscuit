@@ -70,7 +70,7 @@ Hardhat loads `.env` automatically via `dotenv/config`.
 ├── cache/            # Hardhat compiler cache
 ├── contracts/        # Solidity contracts and libraries
 │   ├── interfaces/   # Contract interfaces
-│   ├── libs/         # Shared libraries (rendering, utils)
+│   ├── libraries/    # Shared libraries (rendering, utils)
 │   └── test/         # Solidity test harnesses
 ├── ignition/         # Hardhat Ignition modules
 ├── tests/            # TypeScript/Node tests
