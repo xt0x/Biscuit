@@ -7,6 +7,8 @@ split between contract unit tests and broader integration checks.
 
 ## Layout
 
+- `tests/unit/` and `tests/fuzz/` contain Forge tests.
+- `tests/harnesses/` exposes internal APIs for Forge.
 - Root `tests/` files focus on unit-level behavior for each contract or library.
 - `tests/integration/` contains end-to-end scenarios that exercise deployment
   and cross-contract interactions.
@@ -34,7 +36,7 @@ split between contract unit tests and broader integration checks.
 
 ## Principles
 
-- Tests should avoid network dependencies outside the Hardhat local runtime.
+- Tests use local EVMs and do not depend on public RPC endpoints.
 - Rendering tests should assert stable structural output rather than brittle
   string matches when possible.
 - Integration tests should validate that the full pipeline
