@@ -30,4 +30,4 @@ keep core contracts small and make functionality easier to test in isolation.
 
 - Keep new functionality pure when possible.
 - Avoid stateful logic in libraries; prefer contracts for state.
-- Add harness contracts under `contracts/test/` for library testing.
+- Add harness contracts under `tests/harnesses/` for library testing.

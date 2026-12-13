@@ -1,40 +1,30 @@
-# Node modules
-/node_modules
-
-# Compilation output
-/dist
-
-# pnpm deploy output
-/bundle
-
-# Hardhat Build Artifacts
-/artifacts
-
-# Hardhat compilation (v2) support directory
-/cache
-
-# Typechain output
-/types
-
-# Hardhat coverage reports
-/coverage
-
-# Environment variables
+# Local configuration
 .env
+.env.*
+!.env.example
 
-# Rendered outputs
-/tmp
-/outputs
+# Node.js
+/node_modules/
+/dist/
+/bundle/
 
-# AGENTS.md file
-/AGENTS.md
-
-# assets/fonts is ignored by default.
-assets/fonts/**/*
-assets/fonts/**/*
-!assets/fonts/**/LICENSE
-!assets/fonts/**/*.ttf
-
-# Foundry
-/cache-forge/
+# Build products, broadcasts and previews
+/cache/
 /broadcast/
+/outputs/
+/artifacts/
+/cache-forge/
+
+# Coverage
+/coverage/
+lcov.info
+
+# Generated fonts
+/assets/fonts/**/*.subset.woff2
+/assets/fonts/**/*.subset.chunks.json
+
+# Local files
+/tmp/
+*.log
+.DS_Store
+/AGENTS.md
