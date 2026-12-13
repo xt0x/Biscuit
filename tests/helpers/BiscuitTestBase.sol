@@ -4,12 +4,33 @@ pragma solidity ^0.8.28;
 import {Test} from "forge-std/Test.sol";
 import {Base64} from "@openzeppelin/contracts/utils/Base64.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {BiscuitToken} from "../../contracts/BiscuitToken.sol";
 import {BiscuitBuilder} from "../../contracts/BiscuitBuilder.sol";
 import {BiscuitFont} from "../../contracts/BiscuitFont.sol";
 import {MockMnemonic} from "../../contracts/test/MockMnemonic.sol";
 
 abstract contract BiscuitTestBase is Test {
   address internal constant OTHER = address(0xCAFE);
+
+  address internal constant MINTER = address(0xB0B);
+  address internal constant RECEIVER = address(0xFEE);
+  bytes32 internal constant ENTROPY = keccak256("Biscuit test collection");
+
+  receive() external payable {}
+
+  function configureMint(BiscuitToken token, bytes32 entropy) internal {
+    token.lockBuilder();
+    token.setEntropyCommitment(token.computeEntropyCommitment(entropy));
+    token.lockEntropyCommitment();
+    token.setMintActive(true);
+  }
+
+  function mint(BiscuitToken token, uint256 quantity) internal {
+    uint256 payment = token.PRICE() * quantity;
+    vm.deal(MINTER, payment);
+    vm.prank(MINTER);
+    token.safeMint{value: payment}(quantity);
+  }
 
   function expectNonOwner() internal {
     vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, OTHER));
