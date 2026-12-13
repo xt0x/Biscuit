@@ -2,7 +2,8 @@
 
 Run `pnpm fonts:prepare` before using the scripts. The caller owns the new
 contracts. Each command simulates the transactions unless you supply
-`--broadcast`. Use the production profile to build deployment bytecode.
+`--broadcast`. The pnpm commands select the `production` profile and
+compile the scripts in `outputs/forge-script/` without reusing test artifacts.
 
 | Command                 | Scope                                                                        |
 | ----------------------- | ---------------------------------------------------------------------------- |
@@ -22,7 +23,6 @@ Run the following commands from the project root. The sender below is the
 first standard local Anvil account. Use it only on the disposable node.
 
 ```sh
-export FOUNDRY_PROFILE=production
 export RPC=http://127.0.0.1:8545
 export SENDER=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 pnpm fonts:prepare

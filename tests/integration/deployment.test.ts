@@ -22,23 +22,17 @@ anvilTest(
 
     // Only the two small upload steps are sent to this disposable Anvil node.
     // The combined script simulates the remaining 2,038 registrations and locks.
-    async function run(script: string, broadcast = false) {
-      const args = [
-        "script",
-        `script/${script}.s.sol:${script}`,
-        "--json",
-        "--rpc-url",
-        url,
-        "--sender",
-        owner,
-      ];
+    async function run(
+      command: "fonts:deploy" | "words:setup" | "contracts:deploy",
+      broadcast = false,
+    ) {
+      const args = ["--silent", command, "--json", "--rpc-url", url, "--sender", owner];
       if (broadcast) args.push("--unlocked", "--broadcast");
-      const { stdout } = await exec("forge", args, {
+      const { stdout } = await exec("pnpm", args, {
         maxBuffer: 32 * 1024 * 1024,
         timeout: 45_000,
         env: {
           ...process.env,
-          FOUNDRY_OUT: join(dir, "out"),
           FOUNDRY_CACHE_PATH: join(dir, "cache"),
           FOUNDRY_BROADCAST: join(dir, "broadcast"),
           BISCUIT_FONT_ADDRESS: font.address,
@@ -57,7 +51,7 @@ anvilTest(
     }
 
     try {
-      await run("DeployFonts", true);
+      await run("fonts:deploy", true);
       assert.equal(await font.read.isFontDataLocked(), true);
       assert.equal(await font.read.lettersCount(), BigInt(chunks.chunks.length));
       assert.equal(
@@ -69,9 +63,9 @@ anvilTest(
         toHex(await readFile("assets/fonts/inter/Inter.subset.woff2")),
       );
 
-      await run("SetupWordList", true);
+      await run("words:setup", true);
       assert.equal(await mnemonic.read.wordListCount(), 5);
-      await run("SetupWordList", true);
+      await run("words:setup", true);
       assert.equal(await mnemonic.read.wordListCount(), 10);
       assert.equal(await mnemonic.read.isSetWordListLocked(), false);
       const words = JSON.parse(await readFile("assets/mnemonic/fake-wordlist.json", "utf8"));
@@ -79,7 +73,7 @@ anvilTest(
         assert.equal(await mnemonic.read.wordList([index]), words[index]);
       }
 
-      const result = await run("Deploy");
+      const result = await run("contracts:deploy");
       assert.equal(getAddress(result.font.value), getAddress(font.address));
       assert.equal(getAddress(result.mnemonic.value), getAddress(mnemonic.address));
       assert.ok(isAddress(result.builder.value));
@@ -87,9 +81,10 @@ anvilTest(
       assert.equal(await mnemonic.read.wordListCount(), 10);
 
       await wait(mnemonic.write.setWordList([0, stringToHex("different")]));
-      await assert.rejects(run("SetupWordList"), /Existing word differs/);
+      await assert.rejects(run("words:setup"), /Existing word differs/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   },
+  180_000,
 );
