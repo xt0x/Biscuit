@@ -30,13 +30,13 @@ This directory contains the on-chain system for the Biscuit NFT. It provides:
 
 ## Libraries and Interfaces
 
-- `libs/BiscuitRenderer.sol`
+- `libraries/BiscuitRenderer.sol`
   - Pure SVG generator for the 4x6 mnemonic grid.
-- `libs/BiscuitMetadata.sol`
+- `libraries/BiscuitMetadata.sol`
   - Builds base64 JSON metadata with SVG image and attributes.
-- `libs/BIP39.sol`, `libs/BIP39Storage.sol`
+- `libraries/BIP39.sol`, `libraries/BIP39Storage.sol`
   - Wordlist storage and mnemonic derivation.
-- `libs/SSTORE2.sol`, `libs/Memory.sol`
+- `libraries/SSTORE2.sol`, `libraries/Memory.sol`
   - Optimized storage and memory copy utilities.
 - `interfaces/*`
   - Narrow interfaces to avoid coupling and simplify testing.

@@ -6,9 +6,9 @@ import {IBiscuitBuilder} from "./interfaces/IBiscuitBuilder.sol";
 import {IBiscuitFont} from "./interfaces/IBiscuitFont.sol";
 import {IMnemonic} from "./interfaces/IMnemonic.sol";
 import {Base64} from "@openzeppelin/contracts/utils/Base64.sol";
-import {BiscuitMetadata} from "./libs/BiscuitMetadata.sol";
-import {BiscuitRenderer} from "./libs/BiscuitRenderer.sol";
-import {Utils} from "./libs/Utils.sol";
+import {BiscuitMetadata} from "./libraries/BiscuitMetadata.sol";
+import {BiscuitRenderer} from "./libraries/BiscuitRenderer.sol";
+import {Utils} from "./libraries/Utils.sol";
 
 /// @title BiscuitBuilder
 contract BiscuitBuilder is Ownable, IBiscuitBuilder {

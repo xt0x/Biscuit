@@ -9,6 +9,10 @@ export default [
     ignores: [
       "artifacts/**",
       "cache/**",
+      "cache-forge/**",
+      "lib/**",
+      "outputs/**",
+      "broadcast/**",
       "coverage/**",
       "dist/**",
       "node_modules/**",

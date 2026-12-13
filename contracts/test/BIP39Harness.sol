@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {BIP39} from "../libs/BIP39.sol";
-import {BIP39Storage} from "../libs/BIP39Storage.sol";
+import {BIP39} from "../libraries/BIP39.sol";
+import {BIP39Storage} from "../libraries/BIP39Storage.sol";
 
 /// @title BIP39 Test Harness
 /// @notice Exposes BIP39 library functions for unit tests.

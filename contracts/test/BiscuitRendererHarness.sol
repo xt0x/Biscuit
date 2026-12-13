@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {BiscuitRenderer} from "../libs/BiscuitRenderer.sol";
+import {BiscuitRenderer} from "../libraries/BiscuitRenderer.sol";
 
 contract BiscuitRendererHarness {
   function generateSVG(
