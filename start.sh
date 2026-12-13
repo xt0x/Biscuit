@@ -14,6 +14,5 @@ if [ ! -f .env ]; then
 fi
 
 pnpm install
-pnpm fonts:prepare
-pnpm hardhat compile
-pnpm hardhat run tools/render-svg.mjs
+forge install
+pnpm render

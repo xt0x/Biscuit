@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0
 pragma solidity ^0.8.28;
 
-import {IMnemonic} from "../interfaces/IMnemonic.sol";
+import {IMnemonic} from "../../contracts/interfaces/IMnemonic.sol";
 
 contract MockMnemonic is IMnemonic {
   string[] private _words;

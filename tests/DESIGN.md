@@ -1,43 +1,13 @@
-# Test Design
+# Test design
 
-## Purpose
+Run the full suite with `pnpm test`. Forge runs the Solidity tests and
+Node runs the TypeScript tests against isolated Anvil processes.
 
-Tests validate the on-chain components and supporting libraries. Coverage is
-split between contract unit tests and broader integration checks.
+- `unit/` checks contract behavior, event data and revert reasons.
+- `fuzz/` varies inputs across seeds, word counts, font pages and mint batches.
+- `invariant/` checks sequences of operations against independent state in handlers.
+- `integration/` checks the contract stack and the SVG and JSON outputs.
+- `helpers/`, `harnesses/` and `mocks/` contain reusable fixtures and test doubles.
 
-## Layout
-
-- `tests/unit/` and `tests/fuzz/` contain Forge tests.
-- `tests/harnesses/` exposes internal APIs for Forge.
-- Root `tests/` files focus on unit-level behavior for each contract or library.
-- `tests/integration/` contains end-to-end scenarios that exercise deployment
-  and cross-contract interactions.
-
-## Current Test Areas
-
-- `biscuit-token.test.ts`
-  - Blind mint/reveal, burn flows, royalties, and metadata delegation.
-- `biscuit-builder.test.ts`
-  - Seed handling, SVG/metadata generation, and lock behavior.
-- `biscuit-font.test.ts`
-  - Chunk storage, concatenation, and edge cases.
-- `mnemonic.test.ts` and `bip39*.test.ts`
-  - Wordlist management, mnemonic generation, and validation.
-- `biscuit-renderer.test.ts` and `biscuit-metadata.test.ts`
-  - SVG output shape, attribute generation, and data URI formatting.
-- `utils.test.ts`
-  - Supporting helper behaviors.
-
-## Execution
-
-- Run all tests: `pnpm test`
-- Solidity-focused: `pnpm test:solidity`
-- Node-focused: `pnpm test:node`
-
-## Principles
-
-- Tests use local EVMs and do not depend on public RPC endpoints.
-- Rendering tests should assert stable structural output rather than brittle
-  string matches when possible.
-- Integration tests should validate that the full pipeline
-  (seed -> SVG -> metadata) works end to end.
+Use `pnpm test:solidity` for Forge or `pnpm test:node` for Anvil.
+All tests run locally without a public RPC endpoint.

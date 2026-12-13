@@ -30,6 +30,8 @@ BIP39 describes how to add a checksum to entropy and map it to words from a fixe
 
 ## Quick Start
 
+Install Foundry v1.10.0 and Node.js 22.13 or later in the 22.x series.
+
 ```shell
 corepack enable
 ./start.sh
@@ -39,9 +41,8 @@ Manual steps:
 
 ```shell
 pnpm install
-pnpm fonts:prepare
-pnpm hardhat compile
-pnpm hardhat run tools/render-svg.mjs
+forge install
+pnpm render
 ```
 
 Outputs are written to `outputs/`.
@@ -70,10 +71,9 @@ Hardhat loads `.env` automatically via `dotenv/config`.
 ├── cache/            # Hardhat compiler cache
 ├── contracts/        # Solidity contracts and libraries
 │   ├── interfaces/   # Contract interfaces
-│   ├── libraries/    # Shared libraries (rendering, utils)
-│   └── test/         # Solidity test harnesses
+│   └── libraries/     # Shared libraries (rendering, utils)
 ├── ignition/         # Hardhat Ignition modules
-├── tests/            # TypeScript/Node tests
+├── tests/            # Forge and TypeScript tests
 │   └── integration/  # Integration tests
 ├── tools/            # Node/Hardhat developer utilities
 └── outputs/          # Local outputs (generated SVGs, scratch files)
