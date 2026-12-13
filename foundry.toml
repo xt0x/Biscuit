@@ -46,3 +46,6 @@ bracket_spacing = false
 
 [lint]
 lint_on_build = false
+
+[rpc_endpoints]
+sepolia = "${SEPOLIA_RPC_URL}"
